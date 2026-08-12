@@ -1,0 +1,29 @@
+{
+  "name": "@motor-whatsapp/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/index.js",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@fastify/cors": "^11.3.0",
+    "@fastify/multipart": "^10.1.0",
+    "@motor-whatsapp/db": "*",
+    "csv-parse": "^7.0.2",
+    "dotenv": "^17.4.2",
+    "fastify": "^5.1.0"
+  },
+  "devDependencies": {
+    "@types/supertest": "^6.0.2",
+    "pino-pretty": "^13.0.0",
+    "supertest": "^7.0.0",
+    "tsx": "^4.23.12",
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.4"
+  }
+}

@@ -1,0 +1,89 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum WhatsappStatus {
+  DISCONNECTED
+  PENDING
+  CONNECTED
+}
+
+model Organization {
+  id                 String         @id @default(uuid())
+  name               String
+  apiKey             String         @unique @default(uuid()) @map("api_key")
+  whatsappInstanceId String?        @map("whatsapp_instance_id")
+  whatsappStatus     WhatsappStatus @default(DISCONNECTED) @map("whatsapp_status")
+  createdAt          DateTime       @default(now()) @map("created_at")
+
+  services  Service[]
+  customers Customer[]
+
+  @@map("organizations")
+}
+
+model Service {
+  id              String   @id @default(uuid())
+  organizationId  String   @map("organization_id")
+  name            String
+  returnDays      Int      @map("return_days")
+  messageTemplate String   @map("message_template")
+  active          Boolean  @default(true)
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  attendances  Attendance[]
+
+  @@map("services")
+}
+
+model Customer {
+  id             String   @id @default(uuid())
+  organizationId String   @map("organization_id")
+  name           String
+  phone          String
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  attendances  Attendance[]
+
+  @@unique([organizationId, phone])
+  @@map("customers")
+}
+
+model Attendance {
+  id             String    @id @default(uuid())
+  customerId     String    @map("customer_id")
+  serviceId      String    @map("service_id")
+  attendedAt     DateTime  @map("attended_at") @db.Date
+  lastNotifiedAt DateTime? @map("last_notified_at")
+  createdAt      DateTime  @default(now()) @map("created_at")
+
+  customer     Customer      @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  service      Service       @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  dispatchLogs DispatchLog[]
+
+  @@map("attendances")
+}
+
+model DispatchLog {
+  id           String   @id @default(uuid())
+  attendanceId String   @map("attendance_id")
+  status       String
+  errorMessage String?  @map("error_message")
+  sentAt       DateTime @default(now()) @map("sent_at")
+
+  attendance Attendance @relation(fields: [attendanceId], references: [id], onDelete: Cascade)
+
+  @@map("dispatch_logs")
+}
